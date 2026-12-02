@@ -1,0 +1,16 @@
+from fastapi import APIRouter
+
+from ..crud.meeting_room import create_meeting_room
+from ..schemas.meeting_room import MeetingRoomCreate
+
+# Для подключения эндпоинтов создадим роутер
+# и потом подключим его к объекту приложения.
+router = APIRouter()
+
+
+@router.post('/meeting_rooms')
+async def create_new_meeting_room(
+    meeting_room: MeetingRoomCreate,
+):
+    new_room = await create_meeting_room(meeting_room)
+    return new_room

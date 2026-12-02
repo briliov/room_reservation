@@ -2,7 +2,9 @@
 
 from fastapi import FastAPI
 
-from app.core.config import settings
+from .api.meeting_room import router
+from .core.config import settings
 
 # Initialize FastAPI application with title and description from settings
 app = FastAPI(title=settings.app_title, description=settings.app_description)
+app.include_router(router)
