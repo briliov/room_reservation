@@ -1,16 +1,19 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
-from ..crud.meeting_room import create_meeting_room
-from ..schemas.meeting_room import MeetingRoomCreate
+from app.crud.meeting_room import create_meeting_room, get_room_id_by_name
+from app.schemas.meeting_room import MeetingRoomCreate
 
-# Для подключения эндпоинтов создадим роутер
-# и потом подключим его к объекту приложения.
 router = APIRouter()
 
 
-@router.post('/meeting_rooms')
+@router.post('/meeting_rooms/')
 async def create_new_meeting_room(
     meeting_room: MeetingRoomCreate,
 ):
+    if await get_room_id_by_name(meeting_room.name) is not None:
+        raise HTTPException(
+            status_code=422,
+            detail='Переговорка с таким именем уже существует!',
+        )
     new_room = await create_meeting_room(meeting_room)
     return new_room
