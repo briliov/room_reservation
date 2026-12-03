@@ -1,16 +1,32 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class MeetingRoomCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=100)
+class MeetingRoomBase(BaseModel):
+    """Base schema for a meeting room with common optional fields."""
+
+    name: str | None = Field(None, min_length=1, max_length=100)
     description: str | None = None
+
+
+class MeetingRoomCreate(MeetingRoomBase):
+    """Schema for validating incoming data when creating a meeting room."""
+
+    name: str = Field(..., min_length=1, max_length=100)
 
     @field_validator('name')
     @classmethod
     def name_cant_be_blank(cls, value: str) -> str:
-        """Prohibits a name consisting only of spaces."""
+        """Prohibit a room name consisting only of whitespace characters."""
         if not value.strip():
             raise ValueError(
                 'The name of the meeting room cannot be empty or contain spaces!'
             )
         return value.strip()
+
+
+class MeetingRoomDB(MeetingRoomCreate):
+    """Schema for serializing meeting room data returned from the database."""
+
+    id: int
+
+    model_config = ConfigDict(from_attributes=True)
