@@ -24,6 +24,18 @@ class MeetingRoomCreate(MeetingRoomBase):
         return value.strip()
 
 
+class MeetingRoomUpdate(MeetingRoomBase):
+    """Schema for validating incoming data when updating a meeting room."""
+
+    @field_validator('name')
+    @classmethod
+    def name_cant_be_blank(cls, value: str) -> str:
+        """Prohibit setting an empty or null name when updating a meeting room."""
+        if value is None:
+            raise ValueError('Имя переговорки не может быть пустым!')
+        return value
+
+
 class MeetingRoomDB(MeetingRoomCreate):
     """Schema for serializing meeting room data returned from the database."""
 
