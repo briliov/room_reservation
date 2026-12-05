@@ -1,4 +1,5 @@
-from sqlalchemy import select
+from typing import Sequence
+from sqlalchemy import Result, select, ScalarResult
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.meeting_room import MeetingRoom
@@ -27,3 +28,13 @@ async def get_room_id_by_name(
     )
     db_room_id = db_room_id.scalars().first()
     return db_room_id
+
+
+async def read_all_rooms_from_db(
+    session: AsyncSession,
+) -> list[MeetingRoom]:
+    result: Result = await session.execute(select(MeetingRoom))
+    all_meeting_rooms: list[MeetingRoom] = list(result.scalars().all())
+    if not all_meeting_rooms:
+        raise ValueError("There aren't meeting rooms.")
+    return all_meeting_rooms
