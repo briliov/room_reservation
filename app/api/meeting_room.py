@@ -3,8 +3,6 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.meeting_room import MeetingRoom
-
 from ..core.db import get_async_session
 from ..crud.meeting_room import (
     create_meeting_room,
@@ -13,13 +11,13 @@ from ..crud.meeting_room import (
 )
 from ..schemas.meeting_room import MeetingRoomCreate, MeetingRoomDB
 
-router = APIRouter()
+router = APIRouter(prefix='/meeting_rooms', tags=['Meeting Rooms'])
 
 SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 
 
 @router.post(
-    '/meeting_rooms/',
+    '/',
     response_model=MeetingRoomDB,
     response_model_exclude_none=True,
 )
@@ -39,7 +37,7 @@ async def create_new_meeting_room(
 
 
 @router.get(
-    '/meeting_rooms',
+    '/',
     response_model=list[MeetingRoomDB],
     response_model_exclude_none=True,
 )
