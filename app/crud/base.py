@@ -8,10 +8,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.db import CommonMixin
 
 
-class CRUDBase:
+class CRUDBase[ModelType: CommonMixin]:
     """Base class with default asynchronous CRUD methods for a database model."""
 
-    def __init__(self, model: type[CommonMixin]) -> None:
+    def __init__(self, model: type[ModelType]) -> None:
         """Initialize the CRUD instance with a specific SQLAlchemy model."""
         self.model = model
 
@@ -19,7 +19,7 @@ class CRUDBase:
         self,
         obj_id: int,
         session: AsyncSession,
-    ) -> CommonMixin | None:
+    ) -> ModelType | None:
         """Retrieve a single record from the database by its ID."""
         db_obj = await session.execute(
             select(self.model).where(self.model.id == obj_id)
@@ -29,7 +29,7 @@ class CRUDBase:
     async def get_multi(
         self,
         session: AsyncSession,
-    ) -> list[CommonMixin]:
+    ) -> list[ModelType]:
         """Retrieve all records of the model from the database."""
         db_objs = await session.execute(select(self.model))
         return list(db_objs.scalars().all())
@@ -38,7 +38,7 @@ class CRUDBase:
         self,
         obj_in: BaseModel,
         session: AsyncSession,
-    ) -> CommonMixin:
+    ) -> ModelType:
         """Create and persist a new record in the database."""
         obj_in_data = obj_in.model_dump()
         db_obj = self.model(**obj_in_data)
@@ -49,10 +49,10 @@ class CRUDBase:
 
     async def update(
         self,
-        db_obj: CommonMixin,
+        db_obj: ModelType,
         obj_in: BaseModel,
         session: AsyncSession,
-    ) -> CommonMixin:
+    ) -> ModelType:
         """Update an existing database record with fields from the input schema."""
         obj_data = jsonable_encoder(db_obj)
         update_data = obj_in.model_dump(exclude_unset=True)
@@ -67,9 +67,9 @@ class CRUDBase:
 
     async def remove(
         self,
-        db_obj: CommonMixin,
+        db_obj: ModelType,
         session: AsyncSession,
-    ) -> CommonMixin:
+    ) -> ModelType:
         """Delete a record from the database and return the removed object."""
         await session.delete(db_obj)
         await session.commit()
