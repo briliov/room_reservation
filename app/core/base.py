@@ -1,5 +1,5 @@
 # ruff: noqa: F401
-"""Импорты класса Base и всех моделей для Alembic."""
+"""Imports the Base class and all models for Alembic."""
 
 from app.core.db import Base
 from app.models.meeting_room import MeetingRoom
