@@ -7,7 +7,7 @@ from ..crud.base import CRUDBase
 from ..models.meeting_room import MeetingRoom
 
 
-class CRUDMeetingRoom(CRUDBase):
+class CRUDMeetingRoom(CRUDBase[MeetingRoom]):
     """CRUD operations for the MeetingRoom model."""
 
     model: type[MeetingRoom]
@@ -24,4 +24,4 @@ class CRUDMeetingRoom(CRUDBase):
         return db_room_id.scalars().first()
 
 
-meeting_room_crud = CRUDMeetingRoom(MeetingRoom)
+meeting_room_crud: CRUDMeetingRoom = CRUDMeetingRoom(MeetingRoom)
