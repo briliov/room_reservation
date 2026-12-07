@@ -1,14 +1,46 @@
 """API validation functions for meeting rooms and reservations."""
 
 from http import HTTPStatus
+from typing import TypeVar
 
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.reservation import Reservation
 
-from ..crud import meeting_room_crud, reservation_crud
-from ..models.meeting_room import MeetingRoom
+from ..crud import CRUDBase, meeting_room_crud, reservation_crud
+from ..models.meeting_room import CommonMixin, MeetingRoom
+
+ModelType = TypeVar('ModelType')
+
+
+async def _get_object_or_404[ModelType: CommonMixin](
+    crud: CRUDBase[ModelType],
+    obj_id: int,
+    session: AsyncSession,
+    detail: str,
+) -> ModelType:
+    """Вернуть объект из БД по ID или выбросить ошибку 404."""
+    db_obj = await crud.get(obj_id, session)
+    if db_obj is None:
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=detail,
+        )
+    return db_obj
+
+
+async def check_reservation_before_edit(
+    reservation_id: int,
+    session: AsyncSession,
+) -> Reservation:
+    """Return a reservation by ID or raise a 404 error if not found."""
+    return await _get_object_or_404(
+        crud=reservation_crud,
+        obj_id=reservation_id,
+        session=session,
+        detail='Бронирование не найдено!',
+    )
 
 
 async def check_meeting_room_exists(
@@ -16,13 +48,12 @@ async def check_meeting_room_exists(
     session: AsyncSession,
 ) -> MeetingRoom:
     """Return a meeting room by ID or raise a 404 error if not found."""
-    meeting_room = await meeting_room_crud.get(meeting_room_id, session)
-    if meeting_room is None:
-        raise HTTPException(
-            status_code=HTTPStatus.NOT_FOUND,
-            detail='Переговорка не найдена!',
-        )
-    return meeting_room
+    return await _get_object_or_404(
+        crud=meeting_room_crud,
+        obj_id=meeting_room_id,
+        session=session,
+        detail='Переговорка не найдена!',
+    )
 
 
 async def check_name_duplicate(

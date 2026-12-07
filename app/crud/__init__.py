@@ -1,9 +1,11 @@
 """CRUD operations package."""
 
+from .base import CRUDBase
 from .meeting_room import meeting_room_crud
 from .reservation import reservation_crud
 
 __all__ = (
+    'CRUDBase',
     'meeting_room_crud',
     'reservation_crud',
 )
