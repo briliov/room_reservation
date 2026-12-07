@@ -17,3 +17,7 @@ class Reservation(CommonMixin, Base):
         Integer,
         ForeignKey('meetingroom.id'),
     )
+
+    def __repr__(self) -> str:
+        """Return a human-readable string representation of the reservation."""
+        return f'Забронировано с {self.from_reserve} по {self.to_reserve}'
