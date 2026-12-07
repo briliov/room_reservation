@@ -12,6 +12,8 @@ class ReservationBase(BaseModel):
     from_reserve: datetime
     to_reserve: datetime
 
+    model_config = ConfigDict(extra='forbid')
+
 
 class ReservationUpdate(ReservationBase):
     """Schema for validating incoming data when reservation updating for a meeting room."""
