@@ -5,10 +5,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..core.db import get_async_session
-from ..crud.meeting_room import meeting_room_crud
-from ..models.meeting_room import MeetingRoom
-from ..schemas.meeting_room import (
+from ...core.db import get_async_session
+from ...crud.meeting_room import meeting_room_crud
+from ...models.meeting_room import MeetingRoom
+from ...schemas.meeting_room import (
     MeetingRoomCreate,
     MeetingRoomDB,
     MeetingRoomUpdate,
