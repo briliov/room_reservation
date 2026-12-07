@@ -1,22 +1,17 @@
 """API endpoints for managing meeting rooms."""
 
-from typing import Annotated
+from fastapi import APIRouter
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from ...core.db import get_async_session
 from ...crud.meeting_room import meeting_room_crud
 from ...schemas.meeting_room import (
     MeetingRoomCreate,
     MeetingRoomDB,
     MeetingRoomUpdate,
 )
+from ..dependencies import SessionDep
 from ..validators import check_meeting_room_exists, check_name_duplicate
 
 router = APIRouter()
-
-SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 
 
 @router.post(
