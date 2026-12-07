@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from ...api.validators import (
     check_meeting_room_exists,
+    check_reservation_before_edit,
     check_reservation_intersections,
 )
 from ...crud import reservation_crud
@@ -42,3 +43,18 @@ async def get_all_reservations(
 ):
     """Return a list of all existing reservations."""
     return await reservation_crud.get_multi(session=session)
+
+
+@router.delete(
+    '/{reservation_id}',
+    response_model=ReservationDB,
+    response_model_exclude_none=True,
+)
+async def delete_reservation(
+    reservation_id: int,
+    session: SessionDep,
+):
+    """Delete an existing reservation by ID."""
+    reservation = await check_reservation_before_edit(reservation_id, session)
+    reservation = await reservation_crud.remove(reservation, session)
+    return reservation
