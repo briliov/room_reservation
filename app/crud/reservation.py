@@ -1,6 +1,26 @@
 """CRUD operations for meeting room reservations."""
 
-from app.crud.base import CRUDBase
-from app.models.reservation import Reservation
+from datetime import datetime
 
-reservation_crud = CRUDBase(Reservation)
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..models.reservation import Reservation
+from .base import CRUDBase
+
+
+class CRUDReservation(CRUDBase[Reservation]):
+    """CRUD operations for the MeetingRoom model."""
+
+    model: type[Reservation]
+
+    async def get_reservations_at_the_same_time(
+        self,
+        from_reserve: datetime,
+        to_reserve: datetime,
+        meetingroom_id: int,
+        session: AsyncSession,
+    ) -> list[Reservation]:
+        return []
+
+
+reservation_crud: CRUDReservation = CRUDReservation(Reservation)
