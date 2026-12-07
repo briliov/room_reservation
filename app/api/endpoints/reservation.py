@@ -9,7 +9,11 @@ from ...api.validators import (
 )
 from ...crud import reservation_crud
 from ...models.reservation import Reservation
-from ...schemas.reservation import ReservationCreate, ReservationDB
+from ...schemas.reservation import (
+    ReservationCreate,
+    ReservationDB,
+    ReservationUpdate,
+)
 from ..dependencies import SessionDep
 
 router = APIRouter()
@@ -57,4 +61,25 @@ async def delete_reservation(
     """Delete an existing reservation by ID."""
     reservation = await check_reservation_before_edit(reservation_id, session)
     reservation = await reservation_crud.remove(reservation, session)
+    return reservation
+
+
+@router.patch('/{reservation_id}', response_model=ReservationDB)
+async def update_reservation(
+    reservation_id: int,
+    obj_in: ReservationUpdate,
+    session: SessionDep,
+):
+    reservation = await check_reservation_before_edit(reservation_id, session)
+    await check_reservation_intersections(
+        **obj_in.model_dump(),
+        reservation_id=reservation_id,
+        meetingroom_id=reservation.meetingroom_id,
+        session=session,
+    )
+    reservation = await reservation_crud.update(
+        db_obj=reservation,
+        obj_in=obj_in,
+        session=session,
+    )
     return reservation
