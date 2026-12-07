@@ -2,7 +2,9 @@
 
 from fastapi import APIRouter
 
-from ...crud.meeting_room import meeting_room_crud
+from app.schemas.reservation import ReservationDB
+
+from ...crud import meeting_room_crud, reservation_crud
 from ...schemas.meeting_room import (
     MeetingRoomCreate,
     MeetingRoomDB,
@@ -76,3 +78,20 @@ async def remove_meeting_room(
     meeting_room = await check_meeting_room_exists(meeting_room_id, session)
     meeting_room = await meeting_room_crud.remove(meeting_room, session)
     return meeting_room
+
+
+@router.get(
+    '/{meeting_room_id}/reservations',
+    response_model=list[ReservationDB],
+    response_model_exclude_none=True,
+)
+async def get_reservations_for_room(
+    meeting_room_id: int,
+    session: SessionDep,
+):
+    """Return future reservations for the given meeting room."""
+    await check_meeting_room_exists(meeting_room_id, session)
+    return await reservation_crud.get_future_reservations_for_room(
+        room_id=meeting_room_id,
+        session=session,
+    )
