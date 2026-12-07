@@ -30,3 +30,15 @@ async def create_reservation(
         obj_in=reservation, session=session
     )
     return new_reservation
+
+
+@router.get(
+    '/',
+    response_model=list[ReservationDB],
+    response_model_exclude_none=True,
+)
+async def get_all_reservations(
+    session: SessionDep,
+):
+    """Return a list of all existing reservations."""
+    return await reservation_crud.get_multi(session=session)
