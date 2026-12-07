@@ -14,7 +14,7 @@ from ...schemas.meeting_room import (
     MeetingRoomUpdate,
 )
 
-router = APIRouter(prefix='/meeting_rooms', tags=['Meeting Rooms'])
+router = APIRouter()
 
 SessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 
