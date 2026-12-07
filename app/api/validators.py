@@ -1,9 +1,13 @@
 """API validation functions for meeting rooms and reservations."""
 
+from http import HTTPStatus
+
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..crud.meeting_room import meeting_room_crud
+from app.models.reservation import Reservation
+
+from ..crud import meeting_room_crud, reservation_crud
 from ..models.meeting_room import MeetingRoom
 
 
@@ -15,7 +19,7 @@ async def check_meeting_room_exists(
     meeting_room = await meeting_room_crud.get(meeting_room_id, session)
     if meeting_room is None:
         raise HTTPException(
-            status_code=404,
+            status_code=HTTPStatus.NOT_FOUND,
             detail='Переговорка не найдена!',
         )
     return meeting_room
@@ -29,6 +33,18 @@ async def check_name_duplicate(
     room_id = await meeting_room_crud.get_room_id_by_name(room_name, session)
     if room_id is not None:
         raise HTTPException(
-            status_code=422,
+            status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
             detail='Переговорка с таким именем уже существует!',
+        )
+
+
+async def check_reservation_intersections(**kwargs) -> None:
+    """Check if the requested time slot overlaps with existing reservations."""
+    reservations: list[
+        Reservation
+    ] = await reservation_crud.get_reservations_at_the_same_time(**kwargs)
+    if reservations:
+        raise HTTPException(
+            status_code=HTTPStatus.UNPROCESSABLE_ENTITY,
+            detail=str(reservations),
         )
