@@ -1,8 +1,8 @@
 """CRUD operations package."""
 
-from .base import CRUDBase
-from .meeting_room import meeting_room_crud
-from .reservation import reservation_crud
+from app.crud.base import CRUDBase
+from app.crud.meeting_room import meeting_room_crud
+from app.crud.reservation import reservation_crud
 
 __all__ = (
     'CRUDBase',

@@ -5,8 +5,8 @@ from datetime import datetime
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.reservation import Reservation
-from .base import CRUDBase
+from app.crud.base import CRUDBase
+from app.models.reservation import Reservation
 
 
 class CRUDReservation(CRUDBase[Reservation]):
@@ -24,7 +24,6 @@ class CRUDReservation(CRUDBase[Reservation]):
         session: AsyncSession,
     ) -> list[Reservation]:
         """Return reservations overlapping with the given time range and room."""
-
         statement = select(self.model).where(
             self.model.meetingroom_id == meetingroom_id,
             and_(

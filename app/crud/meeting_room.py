@@ -3,8 +3,8 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..crud.base import CRUDBase
-from ..models.meeting_room import MeetingRoom
+from app.crud.base import CRUDBase
+from app.models.meeting_room import MeetingRoom
 
 
 class CRUDMeetingRoom(CRUDBase[MeetingRoom]):
