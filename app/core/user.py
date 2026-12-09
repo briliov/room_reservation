@@ -27,14 +27,7 @@ from app.core.db import get_async_session
 from app.models.user import User
 from app.schemas.user import UserCreate
 
-
-async def get_user_db(
-    session: SessionDep,
-):
-    """Yield an asynchronous SQLAlchemy user database adapter."""
-    yield SQLAlchemyUserDatabase(session, User)
-
-
+#  Transfer and strategy
 bearer_transport = BearerTransport(tokenUrl='auth/jwt/login')
 
 
@@ -50,6 +43,7 @@ auth_backend = AuthenticationBackend(
 )
 
 
+# User Managing and getting manager
 class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
     """Manage user business logic, validation, and lifecycle hooks."""
 
@@ -77,12 +71,21 @@ class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
         print(f'User {user.email} has been registered.')
 
 
+async def get_user_db(
+    session: SessionDep,
+) -> AsyncGenerator[SQLAlchemyUserDatabase, None]:
+    """Yield an asynchronous SQLAlchemy user database adapter."""
+    yield SQLAlchemyUserDatabase(session, User)
+
+
 async def get_user_manager(
     user_db: Annotated[SQLAlchemyUserDatabase, Depends(get_user_db)],
 ) -> AsyncGenerator[UserManager, None]:
     """Yield a UserManager instance configured with the user database."""
     yield UserManager(user_db)
 
+
+# Worker
 
 fastapi_users = FastAPIUsers[User, int](
     get_user_manager,
