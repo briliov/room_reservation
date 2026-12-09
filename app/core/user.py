@@ -31,3 +31,18 @@ async def get_user_db(
 ):
     """Yield an asynchronous SQLAlchemy user database adapter."""
     yield SQLAlchemyUserDatabase(session, User)
+
+
+bearer_transport = BearerTransport(tokenUrl='auth/jwt/login')
+
+
+def get_jwt_strategy() -> JWTStrategy:
+    """Return a JWT strategy instance configured with secret and lifetime."""
+    return JWTStrategy(secret=settings.secret, lifetime_seconds=3600)
+
+
+auth_backend = AuthenticationBackend(
+    name='jwt',
+    transport=bearer_transport,
+    get_strategy=get_jwt_strategy,
+)
