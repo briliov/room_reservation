@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     app_title: str = 'Бронирование переговорок'
     app_description: str = 'Сервис для бронирования переговорных комнат'
     database_url: str = 'sqlite+aiosqlite:///./fastapi.db'
+    secret: str = 'SECRET'
 
     model_config = SettingsConfigDict(env_file='.env', extra='ignore')
 
