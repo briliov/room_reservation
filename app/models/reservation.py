@@ -17,7 +17,12 @@ class Reservation(CommonMixin, Base):
         Integer,
         ForeignKey('meetingroom.id'),
     )
+    user_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey('user.id'),
+        nullable=True,
+    )
 
     def __repr__(self) -> str:
-        """Return a human-readable string representation of the reservation."""
-        return f'Забронировано с {self.from_reserve} по {self.to_reserve}'
+        """Return a human-readable string representation of the booking."""
+        return f'Reserved from {self.from_reserve} to {self.to_reserve}'
