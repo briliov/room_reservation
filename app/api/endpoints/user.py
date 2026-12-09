@@ -5,7 +5,6 @@ from fastapi import APIRouter
 from app.core.user import auth_backend, fastapi_users
 from app.schemas.user import UserCreate, UserRead, UserUpdate
 
-# Создаём новый роутер:
 router = APIRouter()
 
 router.include_router(
