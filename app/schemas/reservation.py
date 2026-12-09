@@ -60,5 +60,6 @@ class ReservationDB(ReservationBase):
 
     id: int
     meetingroom_id: int
+    user_id: int | None = None
 
     model_config = ConfigDict(from_attributes=True)
