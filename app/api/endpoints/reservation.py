@@ -1,6 +1,8 @@
 """API endpoints for managing room reservations."""
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
 
 from app.api.dependencies import SessionDep
 from app.api.validators import (
@@ -8,8 +10,9 @@ from app.api.validators import (
     check_reservation_before_edit,
     check_reservation_intersections,
 )
+from app.core.user import current_user
 from app.crud import reservation_crud
-from app.models import Reservation
+from app.models import Reservation, User
 from app.schemas.reservation import (
     ReservationCreate,
     ReservationDB,
@@ -23,6 +26,7 @@ router = APIRouter()
 async def create_reservation(
     reservation: ReservationCreate,
     session: SessionDep,
+    user: Annotated[User, Depends(current_user)],
 ) -> Reservation:
     """Create a new meeting room reservation after validating room and time."""
     await check_meeting_room_exists(
@@ -32,7 +36,7 @@ async def create_reservation(
         **reservation.model_dump(), session=session
     )
     new_reservation = await reservation_crud.create(
-        obj_in=reservation, session=session
+        obj_in=reservation, session=session, user=user
     )
     return new_reservation
 
