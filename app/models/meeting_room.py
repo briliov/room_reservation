@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from ..core.db import Base, CommonMixin
+from app.core.db import Base, CommonMixin
 
 if TYPE_CHECKING:
-    from .reservation import Reservation
+    from app.models.reservation import Reservation
 
 
 class MeetingRoom(CommonMixin, Base):
