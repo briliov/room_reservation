@@ -6,10 +6,9 @@ from typing import TypeVar
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.reservation import Reservation
-
 from ..crud import CRUDBase, meeting_room_crud, reservation_crud
 from ..models.meeting_room import CommonMixin, MeetingRoom
+from ..models.reservation import Reservation
 
 ModelType = TypeVar('ModelType')
 

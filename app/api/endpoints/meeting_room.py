@@ -16,6 +16,18 @@ from ..validators import check_meeting_room_exists, check_name_duplicate
 router = APIRouter()
 
 
+@router.get(
+    '/',
+    response_model=list[MeetingRoomDB],
+    response_model_exclude_none=True,
+)
+async def get_all_meeting_rooms(
+    session: SessionDep,
+):
+    """Return a list of all existing meeting rooms."""
+    return await meeting_room_crud.get_multi(session=session)
+
+
 @router.post(
     '/',
     response_model=MeetingRoomDB,
@@ -29,18 +41,6 @@ async def create_new_meeting_room(
     await check_name_duplicate(meeting_room.name, session)
     new_room = await meeting_room_crud.create(meeting_room, session)
     return new_room
-
-
-@router.get(
-    '/',
-    response_model=list[MeetingRoomDB],
-    response_model_exclude_none=True,
-)
-async def get_all_meeting_rooms(
-    session: SessionDep,
-):
-    """Return a list of all existing meeting rooms."""
-    return await meeting_room_crud.get_multi(session=session)
 
 
 @router.patch(
