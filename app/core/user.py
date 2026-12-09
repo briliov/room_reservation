@@ -2,6 +2,7 @@
 
 """Core user authentication and management configuration."""
 
+from collections.abc import AsyncGenerator
 from typing import Annotated, Optional, Union
 
 from fastapi import Depends, Request
@@ -10,6 +11,7 @@ from fastapi_users import (
     FastAPIUsers,
     IntegerIDMixin,
     InvalidPasswordException,
+    schemas,
 )
 from fastapi_users.authentication import (
     AuthenticationBackend,
@@ -46,3 +48,37 @@ auth_backend = AuthenticationBackend(
     transport=bearer_transport,
     get_strategy=get_jwt_strategy,
 )
+
+
+class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
+    """Manage user business logic, validation, and lifecycle hooks."""
+
+    async def validate_password(
+        self,
+        password: str,
+        user: schemas.BaseUserCreate | User,
+    ) -> None:
+        """Validate user password length and ensure it excludes email."""
+        if len(password) < 3:
+            raise InvalidPasswordException(
+                reason='Password must be at least 3 characters long'
+            )
+        if user.email in password:
+            raise InvalidPasswordException(
+                reason='Password must not contain your email'
+            )
+
+    async def on_after_register(
+        self,
+        user: User,
+        request: Request | None = None,
+    ) -> None:
+        """Perform post-registration actions for a newly created user."""
+        print(f'User {user.email} has been registered.')
+
+
+async def get_user_manager(
+    user_db: Annotated[SQLAlchemyUserDatabase, Depends(get_user_db)],
+) -> AsyncGenerator[UserManager, None]:
+    """Yield a UserManager instance configured with the user database."""
+    yield UserManager(user_db)
