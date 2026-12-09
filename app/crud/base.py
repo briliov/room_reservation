@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import CommonMixin
+from app.models.user import User
 
 
 class CRUDBase[ModelType: CommonMixin]:
@@ -36,11 +37,14 @@ class CRUDBase[ModelType: CommonMixin]:
 
     async def create(
         self,
-        obj_in: BaseModel,
+        obj_in,
         session: AsyncSession,
+        user: User | None = None,
     ) -> ModelType:
-        """Create and persist a new record in the database."""
+        """Create a new database record from a Pydantic schema."""
         obj_in_data = obj_in.model_dump()
+        if user is not None:
+            obj_in_data['user_id'] = user.id
         db_obj = self.model(**obj_in_data)
         session.add(db_obj)
         await session.commit()
