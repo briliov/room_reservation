@@ -74,6 +74,7 @@ async def update_reservation(
     obj_in: ReservationUpdate,
     session: SessionDep,
 ):
+    """Update an existing reservation by ID."""
     reservation = await check_reservation_before_edit(reservation_id, session)
     await check_reservation_intersections(
         **obj_in.model_dump(),
