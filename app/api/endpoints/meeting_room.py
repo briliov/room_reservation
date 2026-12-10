@@ -2,16 +2,15 @@
 
 from fastapi import APIRouter
 
-from app.schemas.reservation import ReservationDB
-
-from ...crud import meeting_room_crud, reservation_crud
-from ...schemas.meeting_room import (
+from app.api.dependencies import SessionDep
+from app.api.validators import check_meeting_room_exists, check_name_duplicate
+from app.crud import meeting_room_crud, reservation_crud
+from app.schemas.meeting_room import (
     MeetingRoomCreate,
     MeetingRoomDB,
     MeetingRoomUpdate,
 )
-from ..dependencies import SessionDep
-from ..validators import check_meeting_room_exists, check_name_duplicate
+from app.schemas.reservation import ReservationDB
 
 router = APIRouter()
 
@@ -53,7 +52,7 @@ async def partially_update_meeting_room(
     obj_in: MeetingRoomUpdate,
     session: SessionDep,
 ):
-    """Partially update an existing meeting room by ID."""
+    """Update an existing meeting room by ID. Superusers only."""
     meeting_room = await check_meeting_room_exists(meeting_room_id, session)
 
     if obj_in.name is not None:
