@@ -87,6 +87,7 @@ async def remove_meeting_room(
     '/{meeting_room_id}/reservations',
     response_model=list[ReservationDB],
     response_model_exclude_none=True,
+    response_model_exclude={'user_id'},
 )
 async def get_reservations_for_room(
     meeting_room_id: int,
