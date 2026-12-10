@@ -1,9 +1,10 @@
 """API endpoints for managing meeting rooms."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.api.dependencies import SessionDep
 from app.api.validators import check_meeting_room_exists, check_name_duplicate
+from app.core.user import current_superuser
 from app.crud import meeting_room_crud, reservation_crud
 from app.schemas.meeting_room import (
     MeetingRoomCreate,
@@ -31,6 +32,7 @@ async def get_all_meeting_rooms(
     '/',
     response_model=MeetingRoomDB,
     response_model_exclude_none=True,
+    dependencies=[Depends(current_superuser)],
 )
 async def create_new_meeting_room(
     meeting_room: MeetingRoomCreate,
@@ -46,6 +48,7 @@ async def create_new_meeting_room(
     '/{meeting_room_id}',
     response_model=MeetingRoomDB,
     response_model_exclude_none=True,
+    dependencies=[Depends(current_superuser)],
 )
 async def partially_update_meeting_room(
     meeting_room_id: int,
@@ -68,6 +71,7 @@ async def partially_update_meeting_room(
     '/{meeting_room_id}',
     response_model=MeetingRoomDB,
     response_model_exclude_none=True,
+    dependencies=[Depends(current_superuser)],
 )
 async def remove_meeting_room(
     meeting_room_id: int,
