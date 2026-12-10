@@ -87,3 +87,19 @@ async def update_reservation(
         session=session,
     )
     return reservation
+
+
+@router.get(
+    '/my_reservations',
+    response_model=list[ReservationDB],
+    response_model_exclude={'user_id'},
+)
+async def get_my_reservations(
+    session: SessionDep,
+    user: Annotated[User, Depends(current_user)],
+):
+    """Return all reservations for the current user."""
+    reservations = await reservation_crud.get_by_user(
+        session=session, user=user
+    )
+    return reservations
