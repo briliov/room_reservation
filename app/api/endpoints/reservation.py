@@ -61,9 +61,12 @@ async def get_all_reservations(
 async def delete_reservation(
     reservation_id: int,
     session: SessionDep,
+    user: Annotated[User, Depends(current_user)],
 ):
     """Delete an existing reservation by ID."""
-    reservation = await check_reservation_before_edit(reservation_id, session)
+    reservation = await check_reservation_before_edit(
+        reservation_id, session, user
+    )
     reservation = await reservation_crud.remove(reservation, session)
     return reservation
 
@@ -73,9 +76,12 @@ async def update_reservation(
     reservation_id: int,
     obj_in: ReservationUpdate,
     session: SessionDep,
+    user: Annotated[User, Depends(current_user)],
 ):
     """Update an existing reservation by ID."""
-    reservation = await check_reservation_before_edit(reservation_id, session)
+    reservation = await check_reservation_before_edit(
+        reservation_id, session, user
+    )
     await check_reservation_intersections(
         **obj_in.model_dump(),
         reservation_id=reservation_id,
